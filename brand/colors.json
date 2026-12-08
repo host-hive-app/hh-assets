@@ -1,0 +1,18 @@
+{
+  "navy": {
+    "hex": "#00446d",
+    "use": "Top, walls, roof, rings, wordmark"
+  },
+  "blue": {
+    "hex": "#3b9dff",
+    "use": "Left face, window, links and buttons"
+  },
+  "sky": {
+    "hex": "#6fb5ef",
+    "use": "Right face, light accents"
+  },
+  "white": {
+    "hex": "#ffffff",
+    "use": "Backgrounds, the house"
+  }
+}
