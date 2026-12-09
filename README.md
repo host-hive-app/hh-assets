@@ -42,3 +42,10 @@ them in place: `hosthive_email_logo.png`, `apple-touch-icon.png`, `android-chrom
 `android-chrome-512x512.png`, `favicon.ico`, `favicon-16x16.png`, `mobile_icon.png`, `mobile_adaptive-icon.png`.
 Keep their names. `facebook.png`, `twitter.png`, `instagram.png`, `linkedin.png` (email footer links),
 `password_reset.png` and `propertyCheck/` are not brand files and are left as they were.
+
+## Hosting
+
+Served at **https://assets.hosthive.io/** by nginx (`Dockerfile`, `deploy/nginx.conf`) as a Coolify app on the
+`hosthive` server (CT 142), behind the homelab-public tunnel; a push to `main` redeploys it. Set up and
+checked by `homelab/hosthive/18-create-assets-app.sh`. Emails, PDF reports and the apps load files from there,
+so a file's name is its address: rename nothing at the root or in `propertyCheck/`.
