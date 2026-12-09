@@ -8,14 +8,17 @@ mark here matches that icon exactly; nothing is traced from pixels at render tim
 
     python3 source/build_brand.py          # writes everything, from the repo root or anywhere
 
-Needs Pillow, shapely and fontTools, and the Inter font (OFL) for the wordmark.
+Needs Pillow, shapely and fontTools, the Inter font (OFL) for the wordmark, and vectorcraft-cli, which turns
+each SVG master into the editable sources in logo/source/ (.ai, .eps, .pdf, .vectorcraft).
 """
 
 from __future__ import annotations
 
-import io
 import json
 import math
+import shutil
+import subprocess
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -346,6 +349,12 @@ def build():
         write_svg(lockup("horizontal", scheme), out(f"logo/svg/hosthive-logo-horizontal-{scheme}.svg"))
         write_svg(lockup("stacked", scheme), out(f"logo/svg/hosthive-logo-stacked-{scheme}.svg"))
 
+    # editable sources for Illustrator, VectorCraft and print: one per SVG master
+    masters = sorted((ROOT / "logo/svg").glob("*.svg"))
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        for paths in pool.map(_editable_sources, masters):
+            written.extend(paths)
+
     # raster logos (transparent): mark by size, lockups by height
     for scheme in ("color", "on-dark", "navy", "white"):
         m = colored_mark(scheme)
@@ -401,6 +410,34 @@ def build():
     written.append(ROOT / "brand/colors.json")
     _brand_sheet(out("brand/hosthive-brand-sheet.png"))
     return written
+
+
+VECTORCRAFT = shutil.which("vectorcraft-cli") or str(Path.home() / ".local/bin/vectorcraft-cli")
+SOURCE_FORMATS = {
+    "ai": {},                                                                   # PDF-compatible, opens in Illustrator
+    "eps": {"cmykPostScript": False, "previewFormat": "none", "thumbnails": False},  # brand RGB, no raster preview
+    "pdf": {},
+    "vectorcraft": {},
+}
+
+
+def _editable_sources(svg: Path) -> list[Path]:
+    """Convert one SVG master to every editable format with VectorCraft's headless CLI."""
+    if not Path(VECTORCRAFT).exists():
+        raise SystemExit("vectorcraft-cli not found; install it with the /craft skill's scripts/install.sh")
+    out_dir = ROOT / "logo/source"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    args, paths = [VECTORCRAFT, "run", "--in", str(svg)], []
+    for fmt, options in SOURCE_FORMATS.items():
+        dest = out_dir / f"{svg.stem}.{fmt}"
+        args += ["--cmd", "document.export", "--params",
+                 json.dumps({"path": str(dest), "format": fmt, **options})]
+        paths.append(dest)
+    done = subprocess.run(args, capture_output=True, text=True, timeout=300)
+    missing = [p for p in paths if not p.exists()]
+    if done.returncode or missing:
+        raise SystemExit(f"vectorcraft-cli failed on {svg.name}: {done.stderr[-800:] or missing}")
+    return paths
 
 
 def _share_card(path: Path):

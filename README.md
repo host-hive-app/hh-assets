@@ -5,7 +5,7 @@ from geometry (the hexagon, faces, roof, window and calendar rings), so every fi
 Regenerate rather than edit a PNG by hand:
 
 ```
-python3 source/build_brand.py     # needs Pillow, shapely, fontTools and the Inter font (OFL)
+python3 source/build_brand.py     # needs Pillow, shapely, fontTools, the Inter font (OFL) and vectorcraft-cli
 ```
 
 `brand/hosthive-brand-sheet.png` shows everything on one page.
@@ -15,13 +15,14 @@ python3 source/build_brand.py     # needs Pillow, shapely, fontTools and the Int
 | Folder | Files |
 |---|---|
 | `logo/svg/` | The masters: `hosthive-mark-*`, `hosthive-logo-horizontal-*`, `hosthive-logo-stacked-*`, each in `color`, `on-dark` (for navy or dark backgrounds), `navy` (one color) and `white` (reversed) |
+| `logo/source/` | **Editable sources** of every master: `.ai` (opens in Illustrator, layers and paths intact), `.eps` (RGB, for print shops and older tools), `.pdf` (vector) and `.vectorcraft` (VectorCraft native) |
 | `logo/png/` | The same as transparent PNGs: the mark at 256 to 2048 px, the horizontal logo 128/256/512 px tall, the stacked logo 1024 px tall |
 | `web/` | `favicon.ico` (16/32/48), `favicon.svg`, `favicon-16/32/48`, `apple-touch-icon.png` (180, white: iOS draws transparency black), `android-chrome-192/512`, `maskable-192/512` |
 | `app-icons/` | iOS app icon (1024, white), Android adaptive foreground, background and monochrome (1024) |
 | `email/` | `hosthive-email-logo-420.png` (shown at 140 px, so 3x), `hosthive-email-header-120h.png` (horizontal logo) |
 | `social/` | `profile-avatar-1024.png` (safe inside a circle crop), `share-card-1200x630.png` |
 | `brand/` | `colors.json`, `hosthive-brand-sheet.png` |
-| `source/` | `build_brand.py`, which writes all of the above |
+| `source/` | `build_brand.py`, which writes all of the above (the geometry is the true master; edit there, or in a `logo/source/` file for one-off work) |
 
 ## Colors
 
